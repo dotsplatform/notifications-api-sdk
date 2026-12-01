@@ -27,6 +27,7 @@ use Dotsplatform\Notifications\NotificationsClient;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\RequestOptions;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
@@ -38,6 +39,11 @@ class NotificationsHttpClient implements NotificationsClient
 
     private const string REQUEST_FAILURE_LOG_MESSAGE = 'Notifications API request failed';
     private const int LOGGED_RESPONSE_BODY_MAX_LENGTH = 2000;
+
+    private const string CONNECT_TIMEOUT_CONFIG_KEY = 'notifications-api-sdk.notifications-server.connect_timeout';
+    private const string TIMEOUT_CONFIG_KEY = 'notifications-api-sdk.notifications-server.timeout';
+    private const float DEFAULT_CONNECT_TIMEOUT_SECONDS = 2.0;
+    private const float DEFAULT_TIMEOUT_SECONDS = 5.0;
 
     private const string FIND_ACCOUNT_URL_TEMPLATE = '/api/accounts/%s';
     private const string STORE_ACCOUNT_URL_TEMPLATE = '/api/accounts';
@@ -370,11 +376,48 @@ class NotificationsHttpClient implements NotificationsClient
         return $token;
     }
 
+    private function getConnectTimeoutSeconds(): float
+    {
+        return $this->resolveTimeoutSeconds(
+            self::CONNECT_TIMEOUT_CONFIG_KEY,
+            self::DEFAULT_CONNECT_TIMEOUT_SECONDS,
+        );
+    }
+
+    private function getTimeoutSeconds(): float
+    {
+        return $this->resolveTimeoutSeconds(
+            self::TIMEOUT_CONFIG_KEY,
+            self::DEFAULT_TIMEOUT_SECONDS,
+        );
+    }
+
+    /**
+     * Apps that published an older copy of the config have no timeout keys, so the default applies.
+     * Zero or a negative value is not accepted: Guzzle reads 0 as "wait forever".
+     */
+    private function resolveTimeoutSeconds(string $configKey, float $defaultSeconds): float
+    {
+        $configuredSeconds = config($configKey);
+        if (! is_numeric($configuredSeconds)) {
+            return $defaultSeconds;
+        }
+
+        $timeoutSeconds = (float) $configuredSeconds;
+        if ($timeoutSeconds <= 0) {
+            return $defaultSeconds;
+        }
+
+        return $timeoutSeconds;
+    }
+
     protected function makeClient(): GuzzleClient
     {
         return new GuzzleClient(
             [
                 'base_uri' => config('notifications-api-sdk.notifications-server.host'),
+                RequestOptions::CONNECT_TIMEOUT => $this->getConnectTimeoutSeconds(),
+                RequestOptions::TIMEOUT => $this->getTimeoutSeconds(),
                 'headers' => [
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
