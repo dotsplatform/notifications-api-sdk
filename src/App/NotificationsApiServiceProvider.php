@@ -19,7 +19,7 @@ class NotificationsApiServiceProvider extends ServiceProvider
         $this->app->bind(PushOpensClient::class, PushOpensHttpClient::class);
         $this->mergeConfigFrom(
             __DIR__ . '/../config/notifications-api-sdk.php',
-            'notifications-server'
+            'notifications-api-sdk'
         );
     }
 
