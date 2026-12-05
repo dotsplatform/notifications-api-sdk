@@ -64,6 +64,29 @@ class FailNotificationsStubClient implements NotificationsClient
         return 0;
     }
 
+    public function getUserPushNotifications(
+        string $accountId,
+        string $userId,
+        int $limit,
+        int $offset,
+    ): PushNotificationsResponseList {
+        return PushNotificationsResponseList::empty();
+    }
+
+    public function getUserUnreadPushNotificationsCount(string $accountId, string $userId): int
+    {
+        return 0;
+    }
+
+    public function markUserPushNotificationsRead(string $accountId, string $userId): void
+    {
+    }
+
+    public function getWebsiteCampaigns(string $accountId, ?string $cityId, ?string $lang): PushNotificationsResponseList
+    {
+        return PushNotificationsResponseList::empty();
+    }
+
     public function getPushNotifications(PushNotificationsFiltersDTO $dto): PushNotificationsResponseList
     {
         return PushNotificationsResponseList::empty();

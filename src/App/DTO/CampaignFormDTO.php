@@ -26,6 +26,11 @@ class CampaignFormDTO extends DTO
     protected NotificationsLinkDTO $linkData;
     protected ?string $promoCode = null;
 
+    /**
+     * «Показувати на сайті»: website guests see the campaign for 30 days after sending (DEV-19085).
+     */
+    protected bool $showOnWebsite = false;
+
     public static function fromArray(array $data): static
     {
         $data['linkData'] = NotificationsLinkDTO::fromArray($data['linkData'] ?? []);
@@ -95,6 +100,11 @@ class CampaignFormDTO extends DTO
     public function getPromoCode(): ?string
     {
         return $this->promoCode;
+    }
+
+    public function isShownOnWebsite(): bool
+    {
+        return $this->showOnWebsite;
     }
 
     public function getUserGroupId(): ?string

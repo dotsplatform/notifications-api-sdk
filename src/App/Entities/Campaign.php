@@ -45,6 +45,11 @@ class Campaign extends Entity
     protected ?string $promoCode = null;
 
     /**
+     * «Показувати на сайті»: website guests see the campaign for 30 days after sending (DEV-19085).
+     */
+    protected bool $showOnWebsite = false;
+
+    /**
      * Set by the notifications service only for failed campaigns,
      * see CampaignFailureReason for the possible codes.
      */
@@ -204,6 +209,11 @@ class Campaign extends Entity
     public function getPromoCode(): ?string
     {
         return $this->promoCode;
+    }
+
+    public function isShownOnWebsite(): bool
+    {
+        return $this->showOnWebsite;
     }
 
     public function getUserGroupId(): ?string

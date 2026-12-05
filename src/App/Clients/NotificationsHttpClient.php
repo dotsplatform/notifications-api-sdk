@@ -23,6 +23,7 @@ use Dotsplatform\Notifications\Entities\CampaignStatistics;
 use Dotsplatform\Notifications\Entities\NotificationsAccount;
 use Dotsplatform\Notifications\Entities\Campaign;
 use Dotsplatform\Notifications\Entities\Campaigns;
+use Dotsplatform\Notifications\Exceptions\NotificationsRequestException;
 use Dotsplatform\Notifications\NotificationsClient;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\GuzzleException;
@@ -62,6 +63,10 @@ class NotificationsHttpClient implements NotificationsClient
     private const string INDEX_APP_TOKEN_UNREAD_PUSH_NOTIFICATIONS_COUNT_URL_TEMPLATE = '/api/accounts/%s/app-tokens/%s/notifications/push/unread/count';
     private const string INDEX_APP_TOKEN_PUSH_NOTIFICATIONS_URL_TEMPLATE = '/api/accounts/%s/app-tokens/%s/notifications/push';
     private const string INDEX_PUSH_NOTIFICATIONS_URL_TEMPLATE = '/api/accounts/%s/notifications/push';
+    private const string INDEX_USER_PUSH_NOTIFICATIONS_URL_TEMPLATE = '/api/accounts/%s/users/%s/notifications/push';
+    private const string USER_UNREAD_PUSH_NOTIFICATIONS_COUNT_URL_TEMPLATE = '/api/accounts/%s/users/%s/notifications/push/unread/count';
+    private const string MARK_USER_PUSH_NOTIFICATIONS_READ_URL_TEMPLATE = '/api/accounts/%s/users/%s/notifications/push/read';
+    private const string INDEX_WEBSITE_CAMPAIGNS_URL_TEMPLATE = '/api/accounts/%s/campaigns/website';
     private const string STORE_APP_TOKEN_URL_TEMPLATE = '/api/accounts/%s/app-tokens';
     private const string SHOW_APP_TOKEN_URL_TEMPLATE = '/api/app-tokens/%s';
     private const string SHOW_USER_APP_TOKEN_BY_TYPES_URL_TEMPLATE = '/api/app-tokens/users/%s';
@@ -274,6 +279,62 @@ class NotificationsHttpClient implements NotificationsClient
         }
 
         return $data['count'] ?? 0;
+    }
+
+    public function getUserPushNotifications(
+        string $accountId,
+        string $userId,
+        int $limit,
+        int $offset,
+    ): PushNotificationsResponseList {
+        $url = sprintf(self::INDEX_USER_PUSH_NOTIFICATIONS_URL_TEMPLATE, $accountId, $userId);
+        try {
+            $data = $this->decodeResponse(
+                $this->makeClient()->get($url, ['query' => ['limit' => $limit, 'offset' => $offset]]),
+            );
+        } catch (GuzzleException) {
+            $data = [];
+        }
+
+        return PushNotificationsResponseList::fromArray($data);
+    }
+
+    public function getUserUnreadPushNotificationsCount(string $accountId, string $userId): int
+    {
+        $url = sprintf(self::USER_UNREAD_PUSH_NOTIFICATIONS_COUNT_URL_TEMPLATE, $accountId, $userId);
+        try {
+            $data = $this->decodeResponse($this->makeClient()->get($url));
+        } catch (GuzzleException) {
+            return 0;
+        }
+
+        return (int) ($data['count'] ?? 0);
+    }
+
+    public function markUserPushNotificationsRead(string $accountId, string $userId): void
+    {
+        $url = sprintf(self::MARK_USER_PUSH_NOTIFICATIONS_READ_URL_TEMPLATE, $accountId, $userId);
+        try {
+            $this->makeClient()->post($url);
+        } catch (GuzzleException $exception) {
+            throw new NotificationsRequestException($exception->getMessage(), $exception->getCode(), $exception);
+        }
+    }
+
+    public function getWebsiteCampaigns(string $accountId, ?string $cityId, ?string $lang): PushNotificationsResponseList
+    {
+        $url = sprintf(self::INDEX_WEBSITE_CAMPAIGNS_URL_TEMPLATE, $accountId);
+        $query = array_filter([
+            'cityId' => $cityId,
+            'lang' => $lang,
+        ]);
+        try {
+            $data = $this->decodeResponse($this->makeClient()->get($url, ['query' => $query]));
+        } catch (GuzzleException) {
+            $data = [];
+        }
+
+        return PushNotificationsResponseList::fromArray($data);
     }
 
     public function getPushNotifications(PushNotificationsFiltersDTO $dto): PushNotificationsResponseList

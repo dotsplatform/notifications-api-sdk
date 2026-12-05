@@ -95,6 +95,34 @@ class SuccessNotificationsStubClient implements NotificationsClient
         return 1;
     }
 
+    public function getUserPushNotifications(
+        string $accountId,
+        string $userId,
+        int $limit,
+        int $offset,
+    ): PushNotificationsResponseList {
+        return $this->getPushNotifications(PushNotificationsFiltersDTO::fromArray([
+            'accountId' => $accountId,
+            'userId' => $userId,
+        ]));
+    }
+
+    public function getUserUnreadPushNotificationsCount(string $accountId, string $userId): int
+    {
+        return 1;
+    }
+
+    public function markUserPushNotificationsRead(string $accountId, string $userId): void
+    {
+    }
+
+    public function getWebsiteCampaigns(string $accountId, ?string $cityId, ?string $lang): PushNotificationsResponseList
+    {
+        return $this->getPushNotifications(PushNotificationsFiltersDTO::fromArray([
+            'accountId' => $accountId,
+        ]));
+    }
+
     public function getPushNotifications(PushNotificationsFiltersDTO $dto): PushNotificationsResponseList
     {
         return PushNotificationsResponseList::fromArray([

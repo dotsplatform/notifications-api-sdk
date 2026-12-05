@@ -57,6 +57,28 @@ interface NotificationsClient
 
     public function getPushNotifications(PushNotificationsFiltersDTO $dto): PushNotificationsResponseList;
 
+    /**
+     * The website inbox: the user's notifications on all devices, each push once. Listed ones become read.
+     */
+    public function getUserPushNotifications(
+        string $accountId,
+        string $userId,
+        int $limit,
+        int $offset,
+    ): PushNotificationsResponseList;
+
+    /**
+     * Unread notifications of the user on all devices, each push once.
+     */
+    public function getUserUnreadPushNotificationsCount(string $accountId, string $userId): int;
+
+    public function markUserPushNotificationsRead(string $accountId, string $userId): void;
+
+    /**
+     * Website guests: campaigns marked «Показувати на сайті» from the last 30 days, for every city or $cityId.
+     */
+    public function getWebsiteCampaigns(string $accountId, ?string $cityId, ?string $lang): PushNotificationsResponseList;
+
     public function getAccountCampaigns(
         AccountNotificationsRequestDTO $dto,
     ): Campaigns;
