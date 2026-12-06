@@ -25,6 +25,12 @@ class SendUserNotificationDTO extends DTO
     /** The caller's bulk send reference (for example a CRM broadcast token); push opens are counted by it. */
     protected ?string $externalReference = null;
 
+    /**
+     * What the push opens in the app and on the website, the same shape as order pushes:
+     * ['screen' => 'profile-bonuses', 'params' => [...]]. Null: the push opens nothing.
+     */
+    protected ?array $actionData = null;
+
     protected array $methods = [
         Notification::TYPE_PUSH,
         Notification::TYPE_SMS,
@@ -58,6 +64,11 @@ class SendUserNotificationDTO extends DTO
     public function getExternalReference(): ?string
     {
         return $this->externalReference;
+    }
+
+    public function getActionData(): ?array
+    {
+        return $this->actionData;
     }
 
     public function getMethods(): array
