@@ -34,6 +34,12 @@ use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 
+/**
+ * The filters of a GET call go in the query string, never in a body: API Gateway answers a GET that has a body with
+ * `Connection: close`, so the caller's next call to notifications paid a new TCP + TLS handshake (~15-25 ms). The
+ * notifications service reads them the same way (FormRequest validation and $request->all() take the query string;
+ * numbers arrive as strings, which its "int" rules and DTOs accept; a null filter is left out).
+ */
 class NotificationsHttpClient implements NotificationsClient
 {
     private const INTERNAL_GATEWAY_TOKEN_HEADER = 'X-Internal-Gateway-Token';
@@ -118,7 +124,7 @@ class NotificationsHttpClient implements NotificationsClient
         $url = sprintf(self::SHOW_USER_APP_TOKEN_BY_TYPES_URL_TEMPLATE, $userId);
         try {
             $data = $this->decodeResponse(
-                $this->makeClient()->get($url, ['json' => ['appTokenTypes' => $appTokenTypes]]),
+                $this->makeClient()->get($url, ['query' => ['appTokenTypes' => $appTokenTypes]]),
             );
             if (empty($data)) {
                 return null;
@@ -247,7 +253,7 @@ class NotificationsHttpClient implements NotificationsClient
         );
         try {
             $data = $this->decodeResponse(
-                $this->makeClient()->get($url, ['json' => $dto->toArray()]),
+                $this->makeClient()->get($url, ['query' => $dto->toArray()]),
             );
         } catch (GuzzleException) {
             $data = [];
@@ -269,7 +275,7 @@ class NotificationsHttpClient implements NotificationsClient
         );
         try {
             $data = $this->decodeResponse(
-                $this->makeClient()->get($url, ['json' => $dto->toArray()]),
+                $this->makeClient()->get($url, ['query' => $dto->toArray()]),
             );
             if (empty($data)) {
                 return 0;
@@ -345,7 +351,7 @@ class NotificationsHttpClient implements NotificationsClient
         );
         try {
             $data = $this->decodeResponse(
-                $this->makeClient()->get($url, ['json' => $dto->toArray()]),
+                $this->makeClient()->get($url, ['query' => $dto->toArray()]),
             );
         } catch (GuzzleException) {
             $data = [];
@@ -360,7 +366,7 @@ class NotificationsHttpClient implements NotificationsClient
         $url = sprintf(self::ACCOUNT_NOTIFICATIONS_CAMPAIGNS_URL_TEMPLATE, $dto->getAccountId());
         try {
             $data = $this->decodeResponse($this->makeClient()->get($url, [
-                'json' => $dto->toArray(),
+                'query' => $dto->toArray(),
             ]));
         } catch (GuzzleException) {
             $data = [];
