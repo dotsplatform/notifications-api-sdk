@@ -20,6 +20,7 @@ use Dotsplatform\Notifications\DTO\SendUserPushNotificationDTO;
 use Dotsplatform\Notifications\DTO\SendUsersNotifications;
 use Dotsplatform\Notifications\DTO\SendUsersPushNotifications;
 use Dotsplatform\Notifications\Entities\AppToken;
+use Dotsplatform\Notifications\Entities\AppTokens;
 use Dotsplatform\Notifications\Entities\CampaignStatistics;
 use Dotsplatform\Notifications\Entities\NotificationsAccount;
 use Dotsplatform\Notifications\Entities\Campaign;
@@ -126,6 +127,11 @@ class FailNotificationsStubClient implements NotificationsClient
     public function findUserAppTokenByTypes(string $userId, array $appTokenTypes): ?AppToken
     {
         return null;
+    }
+
+    public function getAccountAppTokensByIds(string $accountId, array $ids): AppTokens
+    {
+        return new AppTokens();
     }
 
     public function sendUserCourierPushNotification(SendUserPushNotificationDTO $dto): void

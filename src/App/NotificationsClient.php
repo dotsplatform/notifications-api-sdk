@@ -24,6 +24,7 @@ use Dotsplatform\Notifications\Entities\Campaign;
 use Dotsplatform\Notifications\Entities\Campaigns;
 use Dotsplatform\Notifications\Entities\CampaignStatistics;
 use Dotsplatform\Notifications\Entities\NotificationsAccount;
+use GuzzleHttp\Exception\GuzzleException;
 
 interface NotificationsClient
 {
@@ -34,6 +35,12 @@ interface NotificationsClient
     public function findAppToken(string $id): ?AppToken;
 
     public function findUserAppTokenByTypes(string $userId, array $appTokenTypes): ?AppToken;
+
+    /**
+     * @param string[] $ids
+     * @throws GuzzleException
+     */
+    public function getAccountAppTokensByIds(string $accountId, array $ids): AppTokens;
 
     public function findAccount(string $id): ?NotificationsAccount;
 
