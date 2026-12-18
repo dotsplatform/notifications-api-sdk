@@ -19,6 +19,7 @@ use Dotsplatform\Notifications\DTO\SendUserPushNotificationDTO;
 use Dotsplatform\Notifications\DTO\SendUsersNotifications;
 use Dotsplatform\Notifications\DTO\SendUsersPushNotifications;
 use Dotsplatform\Notifications\Entities\AppToken;
+use Dotsplatform\Notifications\Entities\AppTokens;
 use Dotsplatform\Notifications\Entities\CampaignStatistics;
 use Dotsplatform\Notifications\Entities\NotificationsAccount;
 use Dotsplatform\Notifications\Entities\Campaign;
@@ -77,6 +78,7 @@ class NotificationsHttpClient implements NotificationsClient
     private const string SHOW_APP_TOKEN_URL_TEMPLATE = '/api/app-tokens/%s';
     private const string SHOW_USER_APP_TOKEN_BY_TYPES_URL_TEMPLATE = '/api/app-tokens/users/%s';
     private const string UPDATE_APP_TOKEN_URL_TEMPLATE = '/api/accounts/%s/app-tokens/%s';
+    private const string SEARCH_ACCOUNT_APP_TOKENS_URL_TEMPLATE = '/api/accounts/%s/app-tokens/search';
 
     public function storeAppToken(AppTokenFormDTO $dto): AppToken
     {
@@ -134,6 +136,20 @@ class NotificationsHttpClient implements NotificationsClient
         }
 
         return AppToken::fromArray($data);
+    }
+
+    public function getAccountAppTokensByIds(string $accountId, array $ids): AppTokens
+    {
+        if (empty($ids)) {
+            return new AppTokens();
+        }
+
+        $url = sprintf(self::SEARCH_ACCOUNT_APP_TOKENS_URL_TEMPLATE, $accountId);
+        $data = $this->decodeResponse(
+            $this->makeClient()->post($url, ['json' => ['ids' => array_values($ids)]]),
+        );
+
+        return AppTokens::fromArray($data);
     }
 
     public function findAccount(string $id): ?NotificationsAccount

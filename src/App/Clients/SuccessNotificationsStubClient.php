@@ -179,6 +179,11 @@ class SuccessNotificationsStubClient implements NotificationsClient
         return null;
     }
 
+    public function getAccountAppTokensByIds(string $accountId, array $ids): AppTokens
+    {
+        return new AppTokens();
+    }
+
     public function sendUserCourierPushNotification(SendUserPushNotificationDTO $dto): void
     {
         // TODO: Implement sendUserCourierPush() method.
