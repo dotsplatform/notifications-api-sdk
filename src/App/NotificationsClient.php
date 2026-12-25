@@ -58,6 +58,11 @@ interface NotificationsClient
 
     public function sendAppTokenUserPushNotification(SendAppTokenUserPushNotificationDTO $dto): void;
 
+    /**
+     * True when the notifications service accepted the push for sending. It does not mean the push was delivered.
+     */
+    public function trySendAppTokenUserPushNotification(SendAppTokenUserPushNotificationDTO $dto): bool;
+
     public function getAppTokenPushNotifications(PushNotificationsFiltersDTO $dto): PushNotificationsResponseList;
 
     public function getAppTokenUnreadPushNotificationsCount(PushNotificationsFiltersDTO $dto): int;

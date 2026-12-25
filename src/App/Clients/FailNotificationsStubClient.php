@@ -144,6 +144,11 @@ class FailNotificationsStubClient implements NotificationsClient
         // TODO: Implement sendUserPushNotification() method.
     }
 
+    public function trySendAppTokenUserPushNotification(SendAppTokenUserPushNotificationDTO $dto): bool
+    {
+        return false;
+    }
+
     public function sendAppTokenUserPushNotification(SendAppTokenUserPushNotificationDTO $dto): void
     {
         // TODO: Implement sendAppTokenPushNotification() method.

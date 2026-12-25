@@ -255,6 +255,25 @@ class NotificationsHttpClient implements NotificationsClient
         }
     }
 
+    public function trySendAppTokenUserPushNotification(SendAppTokenUserPushNotificationDTO $dto): bool
+    {
+        $url = sprintf(
+            self::SEND_APP_TOKEN_USER_PUSH_NOTIFICATION_ULR_TEMPLATE,
+            $dto->getAccountId(),
+            $dto->getAppTokenId(),
+            $dto->getUserId(),
+        );
+        try {
+            $this->makeClient()->post($url, ['json' => $dto->getPushNotificationData()->toArray()]);
+
+            return true;
+        } catch (GuzzleException $exception) {
+            $this->logRequestFailure($url, $exception);
+
+            return false;
+        }
+    }
+
     public function getAppTokenPushNotifications(PushNotificationsFiltersDTO $dto): PushNotificationsResponseList
     {
         $appTokenId = $dto->getAppTokenId();
